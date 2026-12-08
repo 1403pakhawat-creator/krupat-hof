@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hall of Fame</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Sarabun:wght@300;400;600;700&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0a0a0f; font-family:'Sarabun',sans-serif; min-height:100vh; overflow-x:hidden; }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.12);opacity:.8} }
+
+  /* ── HEADER ── */
+  .hof-header { text-align:center; padding:60px 20px 20px; position:relative; }
+  .hof-header::before { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:600px; height:300px; background:radial-gradient(ellipse at center,rgba(255,180,0,.1) 0%,transparent 70%); pointer-events:none; }
+  .hof-eyebrow { font-family:'Bebas Neue',sans-serif; font-size:14px; letter-spacing:8px; color:#ffb400; margin-bottom:10px; opacity:.85; }
+  .hof-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(56px,10vw,100px); line-height:.9; background:linear-gradient(135deg,#fff 0%,#ffb400 50%,#ff6a00 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:4px; }
+  .hof-subtitle { font-size:15px; color:rgba(255,255,255,.4); letter-spacing:3px; text-transform:uppercase; margin-top:12px; }
+  .hof-divider { display:flex; align-items:center; justify-content:center; gap:16px; margin:30px auto; max-width:400px; }
+  .hof-divider span { flex:1; height:1px; background:linear-gradient(to right,transparent,#ffb400,transparent); }
+  .hof-divider .trophy { font-size:24px; filter:drop-shadow(0 0 8px #ffb400); }
+
+  /* ── SHARED UTILS ── */
+  .hof-hint { font-size:11px; color:rgba(255,255,255,.2); letter-spacing:1px; margin-top:4px; }
+  .hof-hint.light { color:rgba(255,255,255,.3); }
+
+  /* ══════════════════════════════════════════════════
+     ELITE SECTION
+     ══════════════════════════════════════════════════ */
+  .elite-section { margin-top:70px; margin-bottom:70px; padding-top:40px; border-top:1px solid rgba(255,180,0,.12); }
+  .elite-header { text-align:center; padding:20px 20px 30px; position:relative; }
+  .elite-header::before { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:700px; height:350px; background:radial-gradient(ellipse at center,rgba(255,215,0,.07) 0%,transparent 70%); pointer-events:none; }
+  .elite-eyebrow { font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:9px; color:#ffd700; margin-bottom:8px; opacity:.9; }
+  .elite-title { font-family:'Bebas Neue',sans-serif; font-size:clamp(52px,9vw,90px); line-height:.9; background:linear-gradient(135deg,#fff8cc 0%,#ffd700 35%,#ffb400 65%,#ff8c00 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:6px; filter:drop-shadow(0 0 20px rgba(255,180,0,.2)); }
+  .elite-sub { font-size:13px; color:rgba(255,255,255,.3); letter-spacing:5px; margin-top:10px; }
+  .elite-divider { display:flex; align-items:center; justify-content:center; gap:16px; margin:20px auto 36px; max-width:360px; }
+  .elite-divider span { flex:1; height:1px; background:linear-gradient(to right,transparent,rgba(255,215,0,.45),transparent); }
+  .elite-crown { font-size:18px; filter:drop-shadow(0 0 10px #ffd700); }
+  .elite-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; max-width:960px; margin:0 auto; padding:0 24px; }
+
+  /* ─ GOLD CARD → GREEN AURA ─ */
+  .eg-wrap { perspective:1200px; cursor:pointer; }
+  .eg-inner { position:relative; width:100%; min-height:460px; transform-style:preserve-3d; transition:transform .4s ease; }
+  .eg-wrap.flipped .eg-inner { transform:rotateY(180deg); }
+  .eg-wrap.flipped .eg-front { visibility:hidden; }
+  .eg-front,.eg-back { position:absolute; inset:0; border-radius:24px; padding:28px 20px 22px; text-align:center; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .eg-front { background:linear-gradient(145deg,#030d06,#071a0c,#030d06); border:1px solid rgba(0,230,118,.3); animation:eg-pulse 3s ease-in-out infinite; }
+  .eg-front::before { content:''; position:absolute; top:-80px; left:50%; transform:translateX(-50%); width:300px; height:300px; background:radial-gradient(circle,rgba(0,230,118,.09) 0%,transparent 70%); pointer-events:none; }
+  .eg-wrap:hover .eg-front { border-color:rgba(0,230,118,.65); }
+  @keyframes eg-pulse { 0%,100%{box-shadow:0 0 20px rgba(0,230,118,.18),0 8px 40px rgba(0,230,118,.08)} 50%{box-shadow:0 0 36px rgba(0,230,118,.34),0 8px 60px rgba(0,230,118,.15)} }
+  .eg-corner { position:absolute; top:12px; right:14px; font-family:'Bebas Neue',sans-serif; font-size:20px; line-height:1.1; color:#00e676; text-shadow:0 0 10px #00e676,0 0 22px rgba(0,230,118,.55); z-index:10; text-align:right; }
+  .eg-photo-wrap { position:relative; width:110px; height:110px; margin:0 auto 14px; }
+  .eg-photo-wrap::before { content:''; position:absolute; inset:-5px; border-radius:50%; background:conic-gradient(#00e676,#004d22,#00e676,#004d22,#00e676); z-index:0; animation:spin 5s linear infinite; filter:blur(1px); }
+  .eg-photo-wrap::after  { content:''; position:absolute; inset:3px; border-radius:50%; background:#030d06; z-index:1; }
+  .eg-photo { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .eg-photo-placeholder { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; background:#071a0c; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .eg-stars { font-size:14px; letter-spacing:4px; color:#00e676; margin-bottom:8px; filter:drop-shadow(0 0 6px #00e676); }
+  .eg-name  { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:2px; color:#fff; line-height:1.1; margin-bottom:8px; text-shadow:0 0 16px rgba(0,230,118,.25); }
+  .eg-special-badge { display:inline-block; background:linear-gradient(135deg,rgba(0,230,118,.25),rgba(0,100,50,.3)); border:1px solid rgba(0,230,118,.5); color:#00e676; font-size:10px; font-weight:800; letter-spacing:.8px; padding:4px 14px; border-radius:30px; margin-bottom:8px; }
+  .eg-field { display:inline-block; background:rgba(0,230,118,.08); border:1px solid rgba(0,230,118,.28); color:#00e676; font-size:11px; font-weight:700; letter-spacing:1.5px; padding:3px 12px; border-radius:30px; margin-bottom:14px; }
+  .eg-card-divider { width:40px; height:1px; background:linear-gradient(to right,transparent,rgba(0,230,118,.5),transparent); margin:0 auto 12px; }
+  .eg-quote { font-size:13px; line-height:1.7; color:rgba(255,255,255,.5); font-style:italic; margin-bottom:12px; }
+  .eg-quote::before { content:'"'; color:#00e676; font-style:normal; }
+  .eg-quote::after  { content:'"'; color:#00e676; font-style:normal; }
+  .eg-back { transform:rotateY(180deg); background:linear-gradient(145deg,#020a04,#071408); border:1px solid rgba(0,230,118,.18); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  .eg-back::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(0,230,118,.07) 0%,transparent 65%); pointer-events:none; }
+  .eg-back-to { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:3px; color:#00e676; }
+  .eg-back-divider { width:50px; height:1px; background:linear-gradient(to right,transparent,rgba(0,230,118,.35),transparent); }
+  .eg-back-msg { font-size:14px; line-height:1.8; color:rgba(255,255,255,.65); font-style:italic; padding:0 4px; }
+  .eg-back-msg::before { content:'"'; color:rgba(0,230,118,.45); font-style:normal; }
+  .eg-back-msg::after  { content:'"'; color:rgba(0,230,118,.45); font-style:normal; }
+  .eg-back-from { font-size:12px; color:rgba(255,255,255,.28); letter-spacing:2px; }
+
+  /* ─ BLACK CARD → PURPLE NEON ─ */
+  .eb-wrap { perspective:1200px; cursor:pointer; }
+  .eb-inner { position:relative; width:100%; min-height:460px; transform-style:preserve-3d; transition:transform .4s ease; }
+  .eb-wrap.flipped .eb-inner { transform:rotateY(180deg); }
+  .eb-wrap.flipped .eb-front { visibility:hidden; }
+  .eb-front,.eb-back { position:absolute; inset:0; border-radius:24px; padding:28px 20px 22px; text-align:center; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .eb-front { background:linear-gradient(145deg,#060010,#0f0020,#060010); border:1px solid rgba(180,0,255,.28); animation:eb-pulse 3.2s ease-in-out infinite; }
+  .eb-front::before { content:''; position:absolute; top:-80px; left:50%; transform:translateX(-50%); width:300px; height:300px; background:radial-gradient(circle,rgba(180,0,255,.08) 0%,transparent 70%); pointer-events:none; }
+  .eb-wrap:hover .eb-front { border-color:rgba(180,0,255,.6); }
+  @keyframes eb-pulse { 0%,100%{box-shadow:0 0 20px rgba(180,0,255,.18),0 8px 40px rgba(180,0,255,.08)} 50%{box-shadow:0 0 36px rgba(180,0,255,.35),0 8px 60px rgba(180,0,255,.15)} }
+  .eb-corner { position:absolute; top:12px; right:14px; font-family:'Bebas Neue',sans-serif; font-size:20px; line-height:1.1; color:#cc00ff; text-shadow:0 0 10px #cc00ff,0 0 22px rgba(180,0,255,.6); z-index:10; text-align:right; }
+  .eb-photo-wrap { position:relative; width:110px; height:110px; margin:0 auto 14px; }
+  .eb-photo-wrap::before { content:''; position:absolute; inset:-5px; border-radius:50%; background:conic-gradient(#cc00ff,#400060,#cc00ff,#400060,#cc00ff); z-index:0; animation:spin 5s linear infinite; filter:blur(1px); }
+  .eb-photo-wrap::after  { content:''; position:absolute; inset:3px; border-radius:50%; background:#060010; z-index:1; }
+  .eb-photo { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .eb-photo-placeholder { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; background:#0f0020; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .eb-stars { font-size:14px; letter-spacing:4px; color:#cc00ff; margin-bottom:8px; filter:drop-shadow(0 0 6px #cc00ff); }
+  .eb-name  { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:2px; color:#fff; line-height:1.1; margin-bottom:8px; text-shadow:0 0 16px rgba(180,0,255,.3); }
+  .eb-special-badge { display:inline-block; background:linear-gradient(135deg,rgba(180,0,255,.2),rgba(80,0,120,.25)); border:1px solid rgba(180,0,255,.45); color:#cc00ff; font-size:10px; font-weight:800; letter-spacing:.8px; padding:4px 14px; border-radius:30px; margin-bottom:8px; }
+  .eb-field { display:inline-block; background:rgba(180,0,255,.08); border:1px solid rgba(180,0,255,.28); color:#b000e0; font-size:11px; font-weight:700; letter-spacing:1.5px; padding:3px 12px; border-radius:30px; margin-bottom:14px; }
+  .eb-card-divider { width:40px; height:1px; background:linear-gradient(to right,transparent,rgba(180,0,255,.5),transparent); margin:0 auto 12px; }
+  .eb-quote { font-size:13px; line-height:1.7; color:rgba(255,255,255,.5); font-style:italic; margin-bottom:12px; }
+  .eb-quote::before { content:'"'; color:#cc00ff; font-style:normal; }
+  .eb-quote::after  { content:'"'; color:#cc00ff; font-style:normal; }
+  .eb-back { transform:rotateY(180deg); background:linear-gradient(145deg,#040008,#0a0018); border:1px solid rgba(180,0,255,.18); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  .eb-back::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(180,0,255,.07) 0%,transparent 65%); pointer-events:none; }
+  .eb-back-to { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:3px; color:#cc00ff; }
+  .eb-back-divider { width:50px; height:1px; background:linear-gradient(to right,transparent,rgba(180,0,255,.35),transparent); }
+  .eb-back-msg { font-size:14px; line-height:1.8; color:rgba(255,255,255,.65); font-style:italic; padding:0 4px; }
+  .eb-back-msg::before { content:'"'; color:rgba(180,0,255,.45); font-style:normal; }
+  .eb-back-msg::after  { content:'"'; color:rgba(180,0,255,.45); font-style:normal; }
+  .eb-back-from { font-size:12px; color:rgba(255,255,255,.18); letter-spacing:4px; }
+
+  /* ─ SILVER CARD → GREEN AURA ─ */
+  .es-wrap { perspective:1200px; cursor:pointer; }
+  .es-inner { position:relative; width:100%; min-height:460px; transform-style:preserve-3d; transition:transform .4s ease; }
+  .es-wrap.flipped .es-inner { transform:rotateY(180deg); }
+  .es-wrap.flipped .es-front { visibility:hidden; }
+  .es-front,.es-back { position:absolute; inset:0; border-radius:24px; padding:28px 20px 22px; text-align:center; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .es-front { background:linear-gradient(145deg,#030d06,#071a0c,#030d06); border:1px solid rgba(0,230,118,.28); animation:es-pulse 3.5s ease-in-out infinite; }
+  .es-front::before { content:''; position:absolute; top:-80px; left:50%; transform:translateX(-50%); width:300px; height:300px; background:radial-gradient(circle,rgba(0,230,118,.08) 0%,transparent 70%); pointer-events:none; }
+  .es-wrap:hover .es-front { border-color:rgba(0,230,118,.6); }
+  @keyframes es-pulse { 0%,100%{box-shadow:0 0 18px rgba(0,230,118,.15),0 8px 40px rgba(0,230,118,.07)} 50%{box-shadow:0 0 30px rgba(0,230,118,.28),0 8px 56px rgba(0,230,118,.13)} }
+  .es-corner { position:absolute; top:12px; right:14px; font-family:'Bebas Neue',sans-serif; font-size:20px; line-height:1.1; color:#00e676; text-shadow:0 0 10px #00e676,0 0 22px rgba(0,230,118,.55); z-index:10; text-align:right; }
+  .es-photo-wrap { position:relative; width:110px; height:110px; margin:0 auto 14px; }
+  .es-photo-wrap::before { content:''; position:absolute; inset:-5px; border-radius:50%; background:conic-gradient(#00e676,#004d22,#00e676,#004d22,#00e676); z-index:0; animation:spin 6s linear infinite; filter:blur(1px); }
+  .es-photo-wrap::after  { content:''; position:absolute; inset:3px; border-radius:50%; background:#030d06; z-index:1; }
+  .es-photo { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .es-photo-placeholder { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; background:#071a0c; display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .es-stars { font-size:14px; letter-spacing:4px; color:#00e676; margin-bottom:8px; filter:drop-shadow(0 0 5px rgba(0,230,118,.6)); }
+  .es-name  { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:2px; color:#fff; line-height:1.1; margin-bottom:8px; text-shadow:0 0 16px rgba(0,230,118,.2); }
+  .es-special-badge { display:inline-block; background:linear-gradient(135deg,rgba(0,230,118,.2),rgba(0,80,40,.25)); border:1px solid rgba(0,230,118,.45); color:#00e676; font-size:10px; font-weight:700; letter-spacing:.8px; padding:4px 14px; border-radius:30px; margin-bottom:8px; }
+  .es-field { display:inline-block; background:rgba(0,230,118,.07); border:1px solid rgba(0,230,118,.25); color:#00c864; font-size:11px; letter-spacing:1.5px; padding:3px 12px; border-radius:30px; margin-bottom:14px; }
+  .es-card-divider { width:40px; height:1px; background:linear-gradient(to right,transparent,rgba(0,230,118,.45),transparent); margin:0 auto 12px; }
+  .es-quote { font-size:13px; line-height:1.7; color:rgba(255,255,255,.45); font-style:italic; margin-bottom:12px; }
+  .es-quote::before { content:'"'; color:rgba(0,230,118,.55); font-style:normal; }
+  .es-quote::after  { content:'"'; color:rgba(0,230,118,.55); font-style:normal; }
+  .es-back { transform:rotateY(180deg); background:linear-gradient(145deg,#020a04,#071408); border:1px solid rgba(0,230,118,.16); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  .es-back::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(0,230,118,.06) 0%,transparent 65%); pointer-events:none; }
+  .es-back-to { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:3px; color:#00e676; }
+  .es-back-divider { width:50px; height:1px; background:linear-gradient(to right,transparent,rgba(0,230,118,.3),transparent); }
+  .es-back-msg { font-size:14px; line-height:1.8; color:rgba(255,255,255,.6); font-style:italic; padding:0 4px; }
+  .es-back-msg::before { content:'"'; color:rgba(0,230,118,.4); font-style:normal; }
+  .es-back-msg::after  { content:'"'; color:rgba(0,230,118,.4); font-style:normal; }
+  .es-back-from { font-size:12px; color:rgba(255,255,255,.24); letter-spacing:2px; }
+
+  /* ── SECTION HEADER ── */
+  .hof-section { margin-bottom:60px; }
+  .hof-section-header { display:flex; align-items:center; justify-content:center; gap:16px; max-width:1200px; margin:0 auto 32px; padding:0 24px; }
+  .hof-section-line { flex:1; height:1px; background:linear-gradient(to right,transparent,rgba(255,180,0,.4),transparent); }
+  .hof-section-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:4px; color:#ffb400; white-space:nowrap; filter:drop-shadow(0 0 6px rgba(255,180,0,.4)); }
+
+  /* ── GRID ── */
+  .hof-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:28px; max-width:1200px; margin:0 auto; padding:0 24px 20px; }
+
+  /* ════════════════════════════════════════════
+     STANDARD CARD — gold accent, circular photo
+     ════════════════════════════════════════════ */
+  .hof-wrap { perspective:1200px; cursor:pointer; }
+  .hof-inner { position:relative; width:100%; min-height:400px; transform-style:preserve-3d; transition:transform .4s ease; }
+  .hof-wrap.flipped .hof-inner { transform:rotateY(180deg); }
+  .hof-wrap.flipped .hof-front { visibility:hidden; }
+  .hof-front, .hof-back { position:absolute; inset:0; border-radius:20px; padding:28px 22px 24px; text-align:center; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .hof-front { background:linear-gradient(145deg,#12121a,#1a1a2e); border:1px solid rgba(255,180,0,.15); transition:box-shadow .3s,border-color .3s; }
+  .hof-front::before { content:''; position:absolute; top:-60px; left:50%; transform:translateX(-50%); width:200px; height:200px; background:radial-gradient(circle,rgba(255,180,0,.08) 0%,transparent 70%); pointer-events:none; }
+  .hof-wrap:hover .hof-front { box-shadow:0 20px 60px rgba(255,180,0,.18),0 0 0 1px rgba(255,180,0,.35); border-color:rgba(255,180,0,.4); }
+  .hof-photo-wrap { position:relative; width:100px; height:100px; margin:0 auto 16px; }
+  .hof-photo-wrap::before { content:''; position:absolute; inset:-4px; border-radius:50%; background:linear-gradient(135deg,#ffb400,#ff6a00,#ffb400); z-index:0; animation:spin 8s linear infinite; }
+  .hof-photo-wrap::after  { content:''; position:absolute; inset:2px; border-radius:50%; background:#12121a; z-index:1; }
+  .hof-photo { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+  .hof-photo-placeholder { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; background:linear-gradient(135deg,#1e1e30,#2a2a45); display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .hof-stars { font-size:12px; letter-spacing:3px; color:#ffb400; margin-bottom:8px; filter:drop-shadow(0 0 4px #ffb400); }
+  .hof-name  { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:2px; color:#fff; line-height:1.1; margin-bottom:6px; }
+  .hof-rank-badge { display:inline-block; font-size:12px; font-weight:700; color:#ff6a00; letter-spacing:1px; margin-bottom:4px; }
+  .hof-score { font-size:11px; color:#ffb400; font-weight:700; margin-bottom:8px; }
+  .hof-field { display:inline-block; background:linear-gradient(135deg,rgba(255,180,0,.15),rgba(255,106,0,.15)); border:1px solid rgba(255,180,0,.3); color:#ffb400; font-size:11px; font-weight:700; letter-spacing:1.5px; padding:3px 12px; border-radius:30px; margin-bottom:14px; }
+  .hof-card-divider { width:36px; height:1px; background:linear-gradient(to right,transparent,rgba(255,180,0,.5),transparent); margin:0 auto 12px; }
+  .hof-quote { font-size:13px; line-height:1.7; color:rgba(255,255,255,.5); font-style:italic; margin-bottom:14px; }
+  .hof-quote::before { content:'"'; color:#ffb400; font-style:normal; }
+  .hof-quote::after  { content:'"'; color:#ffb400; font-style:normal; }
+  .hof-back { transform:rotateY(180deg); background:linear-gradient(145deg,#0a0f0d,#0f1a12); border:1px solid rgba(80,255,140,.25); box-shadow:inset 0 0 40px rgba(80,255,140,.05),0 0 30px rgba(80,255,140,.08); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  .hof-back::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(80,255,140,.08) 0%,transparent 65%); pointer-events:none; }
+  .hof-back-to { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:#fff; text-shadow:0 0 16px rgba(80,255,140,.4); }
+  .hof-back-divider { width:50px; height:1px; background:linear-gradient(to right,transparent,rgba(80,255,140,.35),transparent); }
+  .hof-back-msg { font-size:14px; line-height:1.8; color:rgba(255,255,255,.7); font-style:italic; padding:0 4px; }
+  .hof-back-msg::before { content:'"'; color:rgba(80,255,140,.5); font-style:normal; }
+  .hof-back-msg::after  { content:'"'; color:rgba(80,255,140,.5); font-style:normal; }
+  .hof-back-from { font-size:12px; color:rgba(255,255,255,.3); letter-spacing:2px; }
+
+  /* ════════════════════════════════════════════
+     SQUARE CARD — blue accent, square photo
+     ════════════════════════════════════════════ */
+  .sq-wrap { perspective:1200px; cursor:pointer; }
+  .sq-inner { position:relative; width:100%; min-height:540px; transform-style:preserve-3d; transition:transform .4s ease; }
+  .sq-wrap.flipped .sq-inner { transform:rotateY(180deg); }
+  .sq-wrap.flipped .sq-front { visibility:hidden; }
+  .sq-front, .sq-back { position:absolute; inset:0; border-radius:20px; padding:24px 22px 24px; text-align:center; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .sq-front { background:linear-gradient(145deg,#0d1117,#0f1a2e); border:1px solid rgba(0,180,255,.18); transition:box-shadow .3s,border-color .3s; }
+  .sq-front::before { content:''; position:absolute; top:-60px; left:50%; transform:translateX(-50%); width:200px; height:200px; background:radial-gradient(circle,rgba(0,180,255,.08) 0%,transparent 70%); pointer-events:none; }
+  .sq-wrap:hover .sq-front { box-shadow:0 20px 60px rgba(0,180,255,.2),0 0 0 1px rgba(0,180,255,.4); border-color:rgba(0,180,255,.45); }
+  .sq-photo-wrap { position:relative; width:calc(100% - 8px); aspect-ratio:1/1; margin:0 auto 14px; border-radius:16px; overflow:hidden; border:2px solid rgba(0,180,255,.35); box-shadow:0 0 24px rgba(0,180,255,.25); }
+  .sq-photo { width:100%; height:100%; object-fit:cover; display:block; border-radius:14px; }
+  .sq-photo-placeholder { width:100%; height:100%; background:linear-gradient(135deg,#1e1e30,#0f2a40); display:flex; align-items:center; justify-content:center; font-size:40px; }
+  .sq-stars { font-size:12px; letter-spacing:3px; color:#00b4d8; margin-bottom:8px; filter:drop-shadow(0 0 4px #00b4d8); }
+  .sq-name  { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:2px; color:#fff; line-height:1.1; margin-bottom:6px; }
+  .sq-rank-badge { display:inline-block; font-size:12px; font-weight:700; color:#00b4d8; letter-spacing:1px; margin-bottom:4px; }
+  .sq-score { font-size:11px; color:#90e0ef; font-weight:700; margin-bottom:8px; }
+  .sq-field { display:inline-block; background:rgba(0,180,255,.1); border:1px solid rgba(0,180,255,.3); color:#00b4d8; font-size:11px; font-weight:700; letter-spacing:1.5px; padding:3px 12px; border-radius:30px; margin-bottom:14px; }
+  .sq-card-divider { width:36px; height:1px; background:linear-gradient(to right,transparent,rgba(0,180,255,.5),transparent); margin:0 auto 12px; }
+  .sq-quote { font-size:13px; line-height:1.7; color:rgba(255,255,255,.5); font-style:italic; margin-bottom:14px; }
+  .sq-quote::before { content:'"'; color:#00b4d8; font-style:normal; }
+  .sq-quote::after  { content:'"'; color:#00b4d8; font-style:normal; }
+  .sq-back { transform:rotateY(180deg); background:linear-gradient(145deg,#060d1a,#0a1428); border:1px solid rgba(0,180,255,.25); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  .sq-back::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(0,180,255,.08) 0%,transparent 65%); pointer-events:none; }
+  .sq-back-to { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:#fff; text-shadow:0 0 16px rgba(0,180,255,.4); }
+  .sq-back-divider { width:50px; height:1px; background:linear-gradient(to right,transparent,rgba(0,180,255,.35),transparent); }
+  .sq-back-msg { font-size:14px; line-height:1.8; color:rgba(255,255,255,.7); font-style:italic; padding:0 4px; }
+  .sq-back-msg::before { content:'"'; color:rgba(0,180,255,.5); font-style:normal; }
+  .sq-back-msg::after  { content:'"'; color:rgba(0,180,255,.5); font-style:normal; }
+  .sq-back-from { font-size:12px; color:rgba(255,255,255,.3); letter-spacing:2px; }
+
+  /* ════════════════════════════════════════════
+     TURQUOISE CARD — teal/ice accent, circular photo (กรณีพิเศษ 69)
+     ════════════════════════════════════════════ */
+  .tq-wrap { perspective:1200px; cursor:pointer; }
+  .tq-inner { position:relative; width:100%; min-height:400px; transform-style:preserve-3d; transition:transform .4s ease; }
+  .tq-wrap.flipped .tq-inner { transform:rotateY(180deg); }
+  .tq-wrap.flipped .tq-front { visibility:hidden; }
+  .tq-front, .tq-back { position:absolute; inset:0; border-radius:20px; padding:28px 22px 24px; text-align:center; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .tq-front { background:linear-gradient(145deg,#04141a,#062430); border:1px solid rgba(0,245,212,.22); transition:box-shadow .3s,border-color .3s; }
+  .tq-front::before { content:''; position:absolute; top:-60px; left:50%; transform:translateX(-50%); width:220px; height:220px; background:radial-gradient(circle,rgba(0,245,212,.1) 0%,transparent 70%); pointer-events:none; }
+  .tq-wrap:hover .tq-front { box-shadow:0 20px 60px rgba(0,245,212,.2),0 0 0 1px rgba(0,245,212,.4); border-color:rgba(0,245,212,.5); }
+  .tq-photo-wrap { position:relative; width:100px; height:100px; margin:0 auto 16px; }
+  .tq-photo-wrap::before { content:''; position:absolute; inset:-4px; border-radius:50%; background:conic-gradient(#00f5d4,#2ec5ff,#00f5d4,#2ec5ff,#00f5d4); z-index:0; animation:spin 7s linear infinite; }
+  .tq-photo-wrap::after  { content:''; position:absolute; inset:2px; border-radius:50%; background:#04141a; z-index:1; }
+  .tq-photo { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+  .tq-photo-placeholder { position:relative; z-index:2; width:100%; height:100%; border-radius:50%; background:linear-gradient(135deg,#062430,#0a3540); display:flex; align-items:center; justify-content:center; font-size:36px; }
+  .tq-stars { font-size:12px; letter-spacing:3px; color:#00f5d4; margin-bottom:8px; filter:drop-shadow(0 0 5px #00f5d4); }
+  .tq-name  { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:2px; color:#fff; line-height:1.1; margin-bottom:6px; text-shadow:0 0 16px rgba(0,245,212,.25); }
+  .tq-rank-badge { display:inline-block; font-size:12px; font-weight:700; color:#2ec5ff; letter-spacing:1px; margin-bottom:4px; }
+  .tq-score { font-size:11px; color:#00f5d4; font-weight:700; margin-bottom:8px; }
+  .tq-field { display:inline-block; background:rgba(0,245,212,.1); border:1px solid rgba(0,245,212,.3); color:#00f5d4; font-size:11px; font-weight:700; letter-spacing:1.5px; padding:3px 12px; border-radius:30px; margin-bottom:14px; }
+  .tq-card-divider { width:36px; height:1px; background:linear-gradient(to right,transparent,rgba(0,245,212,.5),transparent); margin:0 auto 12px; }
+  .tq-quote { font-size:13px; line-height:1.7; color:rgba(255,255,255,.5); font-style:italic; margin-bottom:14px; }
+  .tq-quote::before { content:'"'; color:#00f5d4; font-style:normal; }
+  .tq-quote::after  { content:'"'; color:#00f5d4; font-style:normal; }
+  .tq-back { transform:rotateY(180deg); background:linear-gradient(145deg,#03101a,#06202b); border:1px solid rgba(0,245,212,.25); box-shadow:inset 0 0 40px rgba(0,245,212,.05),0 0 30px rgba(0,245,212,.08); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; }
+  .tq-back::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,rgba(0,245,212,.08) 0%,transparent 65%); pointer-events:none; }
+  .tq-back-to { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:#fff; text-shadow:0 0 16px rgba(0,245,212,.4); }
+  .tq-back-divider { width:50px; height:1px; background:linear-gradient(to right,transparent,rgba(0,245,212,.35),transparent); }
+  .tq-back-msg { font-size:14px; line-height:1.8; color:rgba(255,255,255,.7); font-style:italic; padding:0 4px; }
+  .tq-back-msg::before { content:'"'; color:rgba(0,245,212,.5); font-style:normal; }
+  .tq-back-msg::after  { content:'"'; color:rgba(0,245,212,.5); font-style:normal; }
+  .tq-back-from { font-size:12px; color:rgba(255,255,255,.3); letter-spacing:2px; }
+
+  /* ── CTA ── */
+  .hof-cta-link { display:block; text-decoration:none; color:inherit; cursor:pointer; }
+  .hof-cta { max-width:860px; margin:40px auto 60px; padding:0 24px; }
+  .hof-cta-inner { position:relative; border:1px solid rgba(255,180,0,.25); border-radius:20px; padding:48px 40px; text-align:center; background:linear-gradient(145deg,#0f0f1a,#1a1428); overflow:hidden; }
+  .hof-cta-inner::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 20% 50%,rgba(255,106,0,.07) 0%,transparent 60%),radial-gradient(ellipse at 80% 50%,rgba(255,180,0,.07) 0%,transparent 60%); pointer-events:none; }
+  .hof-cta-label { font-family:'Bebas Neue',sans-serif; font-size:12px; letter-spacing:6px; color:rgba(255,180,0,.5); margin-bottom:18px; }
+  .hof-cta-text { font-family:'Bebas Neue',sans-serif; font-size:clamp(28px,5vw,52px); line-height:1.1; letter-spacing:2px; color:#fff; margin-bottom:6px; }
+  .hof-cta-text .highlight { background:linear-gradient(135deg,#ffb400,#ff6a00); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .hof-cta-sub { font-family:'Bebas Neue',sans-serif; font-size:clamp(20px,3.5vw,36px); letter-spacing:3px; color:rgba(255,255,255,.35); margin-bottom:32px; }
+  .hof-cta-line { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:52px; }
+  .hof-cta-line span { flex:1; max-width:120px; height:1px; background:linear-gradient(to right,transparent,rgba(255,180,0,.4)); }
+  .hof-cta-line span:last-child { background:linear-gradient(to left,transparent,rgba(255,180,0,.4)); }
+  .hof-cta-icon { font-size:28px; filter:drop-shadow(0 0 10px #ffb400); animation:pulse 2s ease-in-out infinite; }
+  .hof-cta-slots { display:inline-flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .hof-cta-slot { width:44px; height:44px; border-radius:50%; border:2px dashed rgba(255,180,0,.3); display:flex; align-items:center; justify-content:center; font-size:18px; color:rgba(255,180,0,.25); font-family:'Bebas Neue',sans-serif; transition:border-color .3s,color .3s; }
+  .hof-cta-slot:hover { border-color:rgba(255,180,0,.7); color:rgba(255,180,0,.7); }
+  .hof-cta-slot.you { border-style:solid; border-color:#ffb400; background:rgba(255,180,0,.08); color:#ffb400; animation:pulse 2s ease-in-out infinite; font-size:14px; }
+
+  /* ── FOOTER ── */
+  .hof-footer { text-align:center; padding:20px; font-size:12px; color:rgba(255,255,255,.2); letter-spacing:2px; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:700px) {
+    .elite-grid { grid-template-columns:1fr; max-width:400px; margin:0 auto; }
+    .eg-wrap,.eb-wrap,.es-wrap { width:100%; }
+    .eg-inner,.eb-inner,.es-inner { min-height:480px; }
+    .eg-front,.eg-back,.eb-front,.eb-back,.es-front,.es-back { padding:24px 18px 20px; }
+    .hof-grid { grid-template-columns:1fr 1fr; gap:14px; padding:0 12px 20px; }
+    .hof-front,.hof-back,.sq-front,.sq-back,.tq-front,.tq-back { padding:18px 12px; }
+    .hof-photo-wrap,.tq-photo-wrap { width:76px; height:76px; }
+    .hof-name,.sq-name,.tq-name { font-size:18px; }
+    .hof-inner,.tq-inner { min-height:380px; }
+    .sq-inner { min-height:400px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hof-header">
+  <p class="hof-eyebrow">⚡ Physical Education ⚡</p>
+  <h1 class="hof-title">HALL<br>OF FAME</h1>
+  <p class="hof-subtitle">ผู้พิชิตสนามสอบ · 53 คน</p>
+  <div class="hof-divider">
+    <span></span><span class="trophy">🏆</span><span></span>
+  </div>
+</div>
+<style>
+.x-wrap{max-width:1100px;margin:0 auto 56px;padding:0 20px}
+.x-title{text-align:center;color:#ffb400;font-size:22px;font-weight:700;letter-spacing:2px;margin:0 0 6px}
+.x-sub{text-align:center;color:rgba(255,255,255,.45);font-size:13px;margin:0 0 22px}
+.x-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.x-stat{border:1px solid rgba(255,180,0,.35);border-radius:18px;padding:20px 8px;text-align:center;background:linear-gradient(145deg,#12121f,#1d1626)}
+.x-stat b{display:block;font-size:clamp(30px,7vw,58px);color:#ffb400;line-height:1.1}
+.x-stat span{font-size:13px;color:rgba(255,255,255,.7)}
+.x-quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.x-q{margin:0;border-left:4px solid #ffb400;background:#14141f;border-radius:12px;padding:18px}
+.x-q p{margin:0 0 10px;color:#fff;font-size:17px;line-height:1.7}
+.x-q cite{color:#ffb400;font-size:12px;font-style:normal}
+.x-posts{columns:3 280px;column-gap:16px}
+.x-post{break-inside:avoid;margin:0 0 16px;border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in}
+.x-post img{display:block;width:100%;height:auto}
+.x-post figcaption{background:#ffb400;color:#1a1200;font-weight:700;font-size:13px;text-align:center;padding:7px}
+.x-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.x-gal img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px;cursor:zoom-in;display:block;background:#1a1a28}
+#x-box{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:99;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;cursor:zoom-out}
+#x-box img{max-width:100%;height:auto;margin:auto}
+@media(max-width:600px){.x-stat span{font-size:11px}.x-gal{grid-template-columns:repeat(3,1fr)}}
+</style><div class="x-wrap"><h2 class="x-title">📊 สถิติของเรา</h2><p class="x-sub">ผลงานสะสมของลูกศิษย์ ครูพัด & ครูซี</p><div class="x-stats"><div class="x-stat"><b>50+</b><span>สนามที่ได้ลำดับที่ 1</span></div><div class="x-stat"><b>400+</b><span>ท่าน ขึ้นบัญชี</span></div><div class="x-stat"><b>10+</b><span>สนามข้อสอบจริงที่รวบรวม</span></div></div></div><div class="x-wrap"><h2 class="x-title">💬 เสียงจากคนที่ทำสำเร็จ</h2><p class="x-sub">คัดจากข้อความรีวิวบนเพจ</p><div class="x-quotes"><blockquote class="x-q"><p>“คิดแค่ว่า ครั้งนี้ถ้าไม่รุ่งก็ร่วงเลยครับ แล้วก็คิดแต่ภาพที่ตัวเองใส่กากีครับ”</p><cite>— ครูพิจักษณา · ลำดับที่ 1 เพชรบุรี เขต 2</cite></blockquote><blockquote class="x-q"><p>“ทำข้อสอบวันละ 300 ข้อ …เหนื่อยแต่คุ้มครับ”</p><cite>— ครูธีรวัฒน์ · ลำดับที่ 1 สพป.เลย เขต 1</cite></blockquote><blockquote class="x-q"><p>“ผมทำตามที่ครูบอก สอบครั้งสุดท้าย ทำข้อสอบเป็นร้อยรอบ ดูทุกคลิป”</p><cite>— ครูจักรี · ลำดับที่ 1 สพม.นครศรีธรรมราช</cite></blockquote><blockquote class="x-q"><p>“คอร์สครูซีครูพัดเป็นส่วนหนึ่งของความสำเร็จครั้งนี้”</p><cite>— ครูฟลุ๊ก · ลำดับที่ 1 กทม. จาก 5,049 ท่าน</cite></blockquote><blockquote class="x-q"><p>“รู้ว่าเราพลาดวิชาเอกไป เลยเลือกลงคืนหมาเห่า ผลที่ได้เกินคาดมากค่ะ”</p><cite>— ครูศิริรัตน์ · ลำดับที่ 10 มหาสารคาม เขต 3</cite></blockquote><blockquote class="x-q"><p>“ขอบคุณครูพัดครูซีที่ติวให้อย่างละเอียดและเข้าใจมากๆครับ”</p><cite>— ครูเจษฎา · ลำดับที่ 2 กทม.</cite></blockquote></div></div><div class="x-wrap"><h2 class="x-title">🔥 โพสต์รีวิวทรงพลัง</h2><p class="x-sub">ภาพจากเพจครูพัด ติวสอบครูพละ · แตะเพื่อขยาย · ยอด ณ 8 ธ.ค. 2569</p><div class="x-posts"><figure class="x-post" style="margin:0 0 16px"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/post_folk.jpg" alt="โพสต์รีวิวผู้สอบติดครูพละ"><figcaption>❤️ 4.9 พัน · 💬 41 · ↗️ แชร์ 156</figcaption></figure><figure class="x-post" style="margin:0 0 16px"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/post_phichaksana.jpg" alt="โพสต์รีวิวผู้สอบติดครูพละ"><figcaption>❤️ 4.1 พัน · 💬 234 · ↗️ แชร์ 178</figcaption></figure><figure class="x-post" style="margin:0 0 16px"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/post_thirawat.jpg" alt="โพสต์รีวิวผู้สอบติดครูพละ"><figcaption>❤️ 4 พัน · 💬 255 · ↗️ แชร์ 162</figcaption></figure><figure class="x-post" style="margin:0 0 16px"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/post_fluk.jpg" alt="โพสต์รีวิวผู้สอบติดครูพละ"><figcaption>❤️ 2.8 พัน · 💬 49 · ↗️ แชร์ 191</figcaption></figure><figure class="x-post" style="margin:0 0 16px"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/post_phiraphon.jpg" alt="โพสต์รีวิวผู้สอบติดครูพละ"><figcaption>❤️ 1.5 พัน · 💬 106 · ↗️ แชร์ 17</figcaption></figure><figure class="x-post" style="margin:0 0 16px"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/post_jetsada.jpg" alt="โพสต์รีวิวผู้สอบติดครูพละ"><figcaption>❤️ 1.2 พัน · 💬 23 · ↗️ แชร์ 33</figcaption></figure><figure class="x-post" style="margin:0 0 16px"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/post_chakri.jpg" alt="โพสต์รีวิวผู้สอบติดครูพละ"><figcaption>❤️ 676 · 💬 57 · ↗️ แชร์ 13</figcaption></figure></div></div>
+
+<div class="elite-section">
+  <div class="elite-header">
+    <p class="elite-eyebrow">👑 THE VERY BEST</p>
+    <h2 class="elite-title">ELITE</h2>
+    <p class="elite-sub">ตำนานแห่งสนามสอบ</p>
+    <div class="elite-divider"><span></span><span class="elite-crown">👑</span><span></span></div>
+  </div>
+  <div class="elite-grid">
+  <div class="eg-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="eg-inner">
+      <div class="eg-front">
+        <div class="eg-corner">ที่ 1<br>กทม.</div>
+        <div class="eg-photo-wrap">
+          <img class="eg-photo" src="https://i.postimg.cc/QN7FXL32/Screenshot-2569-05-06-at-11-05-21.png" alt="คุณครู ฟลุ๊ก ปรีชาพล สุดยอด" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="eg-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="eg-stars">★ ★ ★</div>
+        <div class="eg-name">คุณครู ฟลุ๊ก ปรีชาพล สุดยอด</div>
+        <div class="eg-special-badge">อันดับ 1 จาก 5,049 ท่าน · สนาม กทม. 69</div>
+        <div class="eg-field">กทม.</div>
+        <div class="eg-card-divider"></div>
+        <p class="eg-quote">เคยอยู่อันดับไกลมาก่อน พยายามให้สุด อ่านวันละ10ชั่วโมง อย่าท้อกับจำนวนคนสมัคร ใช้เป็นแรงไฟครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="eg-back">
+        <div class="eg-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="eg-back-divider"></div>
+        <p class="eg-back-msg">คอร์สครูซีครูพัดเป็นส่วนหนึ่งของความสำเร็จ เนื้อหาแน่น เข้าใจง่าย มีข้อสอบให้ซ้อมเยอะ ขอบคุณมากครับ</p>
+        <div class="eg-back-divider"></div>
+        <div class="eg-back-from">— คุณครู ฟลุ๊ก ปรีชาพล สุดยอด —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>  <div class="eb-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="eb-inner">
+      <div class="eb-front">
+        <div class="eb-corner">ที่ 1<br>วิชาเอก</div>
+        <div class="eb-photo-wrap">
+          <img class="eb-photo" src="https://i.postimg.cc/KcJ6VjKC/Screenshot-2569-05-06-at-10-42-26.png" alt="คุณครูณัฐนันท์ บุญชาญ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="eb-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="eb-stars">★ ★ ★</div>
+        <div class="eb-name">คุณครูณัฐนันท์ บุญชาญ</div>
+        <div class="eb-special-badge">คะแนนวิชาเอก อันดับ 1 ประเทศ · ปี 68</div>
+        <div class="eb-field">สพป สกลนคร เขต 1</div>
+        <div class="eb-card-divider"></div>
+        <p class="eb-quote">ติวทุกเนื้อหาที่เป็นหัวข้อในกลุ่ม
+ซ้ำๆวนๆอยู่แบบนั้นครับ
+และทำข้อสอบวันละ3-5ชนิดกีฬาทุกวัน
+จนจำข้อสอบได้ครับคุณครู</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="eb-back">
+        <div class="eb-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="eb-back-divider"></div>
+        <p class="eb-back-msg">ผมศึกษาและวิเคราะห์ข้อมูลตามที่ครูพัดแจ้ง
+ในกลุ่ม ว่าเนื้อหาตรงไหนออกบ่อย
+ออกเยอะ ผมจำทุกข้อมูลที่ต้องเป็นการจำ
+ผมทำความเข้าใจทุกเรื่องในส่วน
+ที่ต้องทำความเข้าใจครับ</p>
+        <div class="eb-back-divider"></div>
+        <div class="eb-back-from">— คุณครูณัฐนันท์ บุญชาญ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>  <div class="es-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="es-inner">
+      <div class="es-front">
+        <div class="es-corner">ที่ 2<br>กทม.</div>
+        <div class="es-photo-wrap">
+          <img class="es-photo" src="https://i.postimg.cc/9M6trG0v/Screenshot-2569-05-06-at-11-09-14.png" alt="คุณครูเจษฎา พลยาง" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="es-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="es-stars">★ ★ ★</div>
+        <div class="es-name">คุณครูเจษฎา พลยาง</div>
+        <div class="es-special-badge">TOP สนาม กทม. 69 · อันดับ 2 จาก 5,049 ท่าน</div>
+        <div class="es-field">กทม.</div>
+        <div class="es-card-divider"></div>
+        <p class="es-quote">อย่าหยุดพยายาม เมื่อสำเร็จมันคุ้มค่า ฝึกข้อสอบเยอะๆ บ่อยๆ ดูเนื้อหาที่ยังไม่แม่นแล้วกลับมาฝึกซ้ำครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="es-back">
+        <div class="es-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="es-back-divider"></div>
+        <p class="es-back-msg">ขอบคุณครูพัดครูซีที่ติวละเอียดและเข้าใจมากครับ</p>
+        <div class="es-back-divider"></div>
+        <div class="es-back-from">— คุณครูเจษฎา พลยาง —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div class="hof-section">
+  <div class="hof-section-header">
+    <span class="hof-section-line"></span>
+    <span class="hof-section-title">🏆 รอบทั่วไป 69</span>
+    <span class="hof-section-line"></span>
+  </div>
+  <div class="hof-grid">
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/phichaksana.jpg" alt="คุณครูพิจักษณา อุ่นใจเพื่อน" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูพิจักษณา อุ่นใจเพื่อน</div>
+        <div class="hof-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="hof-field">เพชรบุรี เขต 2</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ครั้งนี้ถ้าไม่รุ่งก็ร่วงเลยครับ แล้วก็คิดแต่ภาพที่ตัวเองใส่กากีครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอบคุณนะครับที่พาผมบรรจุ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูพิจักษณา อุ่นใจเพื่อน —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/thirawat.jpg" alt="คุณครูธีรวัฒน์ ถมทอง" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูธีรวัฒน์ ถมทอง</div>
+        <div class="hof-rank-badge">ลำดับที่ 1 จาก 469 ท่าน</div>
+        
+        <div class="hof-field">สพป.เลย เขต 1</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ทำข้อสอบวันละ 300 ข้อ …เหนื่อยแต่คุ้มครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอบคุณครูพัดครูซีครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูธีรวัฒน์ ถมทอง —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/chakri.jpg" alt="คุณครูจักรี สายแก้ว" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูจักรี สายแก้ว</div>
+        <div class="hof-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="hof-field">สพม.นครศรีธรรมราช</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">คำดูถูกในวันนั้นก็กลายเป็นแรงผลักดันชั้นดี</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ผมทำตามที่ครูบอก สอบครั้งสุดท้าย ทำข้อสอบเป็นร้อยรอบ ดูทุกคลิป</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูจักรี สายแก้ว —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/phiraphon.jpg" alt="คุณครูพีรพล ภู่บัว" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูพีรพล ภู่บัว</div>
+        <div class="hof-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="hof-field">สพม.นครราชสีมา</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ผมประเมินตัวเองแล้วว่าลงเขตใหญ่ๆคงไม่ไหว เลยเลือกมาที่นี่</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/natthawut.jpg" alt="คุณครูนัฐวุฒิ แก้วกัญญา" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูนัฐวุฒิ แก้วกัญญา</div>
+        <div class="hof-rank-badge">ลำดับที่ 2</div>
+        
+        <div class="hof-field">สพม.ขอนแก่น</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ต้องสู้ครับถึงได้ไปต่อ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">เพราะได้มีครูช่วยครับ ขอบคุณครับครู</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูนัฐวุฒิ แก้วกัญญา —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/thiradet.jpg" alt="คุณครูธีระเดช อิ่มใจ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูธีระเดช อิ่มใจ</div>
+        <div class="hof-rank-badge">ลำดับที่ 3</div>
+        
+        <div class="hof-field">บุรีรัมย์ เขต 3</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">เราต้องสู้สิ สู้เพื่อตัวเรา เพื่อครอบครัว และคนรอบข้าง</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/rakphong.jpg" alt="คุณครูรักษ์พง เวียงยศ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูรักษ์พง เวียงยศ</div>
+        <div class="hof-rank-badge">ลำดับที่ 3</div>
+        
+        <div class="hof-field">สพฐ.</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ความละเอียดของการเรียนรู้</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ตัวที่เป็นเว็บให้ทำข้อสอบดีมากเลยครับ ทั้งเฉลยแบบละเอียด</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูรักษ์พง เวียงยศ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/parinya.jpg" alt="คุณครูปริญญา มุขต๊าด" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูปริญญา มุขต๊าด</div>
+        <div class="hof-rank-badge">ลำดับที่ 4</div>
+        
+        <div class="hof-field">สพป.ปทุมธานี เขต 2</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">สอบสนามแรก ปีแรก อ่านหนังสือ 4 เดือนเต็มๆ มีวินัยกับตัวเองเยอะๆครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/trairong.jpg" alt="คุณครูไตรรงค์ ผิวดำ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูไตรรงค์ ผิวดำ</div>
+        <div class="hof-rank-badge">ลำดับที่ 5</div>
+        
+        <div class="hof-field">สพป.สกลนคร เขต 2</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ความพยายามนำไปสู่ความสำเร็จ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/narong.jpg" alt="คุณครูณรงค์ แจ่มนิยม" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูณรงค์ แจ่มนิยม</div>
+        <div class="hof-rank-badge">ลำดับที่ 5</div>
+        
+        <div class="hof-field">นครปฐม เขต 1</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">อย่ายอมแพ้</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/natthamon.jpg" alt="คุณครูณัฐมมล อินทร์วงศ์เงิน" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูณัฐมมล อินทร์วงศ์เงิน</div>
+        <div class="hof-rank-badge">ลำดับที่ 8</div>
+        
+        <div class="hof-field">นครสวรรค์ เขต 1</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">เก็บความผิดพลาดมาเป็นแรงให้สู้ต่อ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">หนูตั้งใจทำข้อสอบ ดูคลิปสอนทุกคลิป ขอบคุณเพจครูมากๆเลยนะคะ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูณัฐมมล อินทร์วงศ์เงิน —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/witthawat.jpg" alt="คุณครูวิทวัฒน์ หนูสุวรรณ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูวิทวัฒน์ หนูสุวรรณ</div>
+        <div class="hof-rank-badge">ลำดับที่ 8</div>
+        
+        <div class="hof-field">สพม.นครศรีธรรมราช</div>
+        <div class="hof-card-divider"></div>
+        
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/sirirat.jpg" alt="คุณครูศิริรัตน์ บุญส่ง" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูศิริรัตน์ บุญส่ง</div>
+        <div class="hof-rank-badge">ลำดับที่ 10</div>
+        
+        <div class="hof-field">มหาสารคาม เขต 3</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">สพฐ.68 จบลำดับที่ 47 ปีนี้ลุยใหม่ลำดับที่ 10</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">เลยเลือกลงคืนหมาเห่า ผลที่ได้เกินคาดมากค่ะ ขอบคุณมากๆนะคะ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูศิริรัตน์ บุญส่ง —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+<div class="hof-section">
+  <div class="hof-section-header">
+    <span class="hof-section-line"></span>
+    <span class="hof-section-title">🏆 สพฐ. จากเพจครูพละก็ทำได้</span>
+    <span class="hof-section-line"></span>
+  </div>
+  <div class="hof-grid">
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/chainan.jpg" alt="คุณครูชัยนันท์ โยมบุตร" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูชัยนันท์ โยมบุตร</div>
+        <div class="hof-rank-badge">สอบติด</div>
+        
+        <div class="hof-field">สพป.จันทบุรี เขต 2</div>
+        <div class="hof-card-divider"></div>
+        
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://1403pakhawat-creator.github.io/krupat-hof/img/kritsanawat.jpg" alt="คุณครูกฤษณวัฒน์ สุกร" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูกฤษณวัฒน์ สุกร</div>
+        <div class="hof-rank-badge">สอบติด</div>
+        
+        <div class="hof-field">สพป.พิษณุโลก เขต 3</div>
+        <div class="hof-card-divider"></div>
+        
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+<div class="hof-section">
+  <div class="hof-section-header">
+    <span class="hof-section-line"></span>
+    <span class="hof-section-title">🏆 รอบทั่วไป 68</span>
+    <span class="hof-section-line"></span>
+  </div>
+  <div class="hof-grid">
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/PJKM7sVZ/Screenshot-2569-05-05-at-11-17-01.png" alt="คุณครูวีรภัทร์ นิสังรัมย์" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูวีรภัทร์ นิสังรัมย์</div>
+        <div class="hof-rank-badge">ลำดับที่ 5</div>
+        
+        <div class="hof-field">สพป นครราชสีมาเขต 4</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">"วินัยสำคัญมากๆ สำหรับการจะทำอะไรสักอย่างให้สำเร็จครับ คำนี้ช่วยผมได้เยอะมากครับ"</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ม่เคยผิดหวังสำหรับการเข้าติวไม่ว่าจะเป็นครูซีหรือครูพัด ครับ ทุก Ep คือกุญแจสำคัญครับ ผมเด็กจบใหม่ได้ความรู้เยอะมากๆครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูวีรภัทร์ นิสังรัมย์ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/XJjLkYQB/Screenshot-2569-05-05-at-11-32-08.png" alt="คุณครูพิภัทร์ชัย แก้วอ่ำ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูพิภัทร์ชัย แก้วอ่ำ</div>
+        <div class="hof-rank-badge">ลำดับที่ 6</div>
+        
+        <div class="hof-field">อ.ก.ค.ศ ตาก เขต 2</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ผมขอเป็นกำลังใจให้พี่ๆน้องพลศึกษาทุกคนแทนนะครับ เพราะผมเองก็พึ่งสอบปีแรกครับ พึ่งเรียนจบครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ติวดี เข้าใจง่ายเลยครับ มีให้คำแนะนำดีๆอีกครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูพิภัทร์ชัย แก้วอ่ำ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/RCjPj40T/Screenshot-2569-05-05-at-11-33-49.png" alt="คุณครูณัฐพล ปรีชาญาณ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูณัฐพล ปรีชาญาณ</div>
+        <div class="hof-rank-badge">ลำดับที่ 8</div>
+        
+        <div class="hof-field">สพม. ชัยภูมิ</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ทุกคนมีเป้าหมาย ทุกคนมีจุดหมาย แต่จะมีกี่คนที่ตั้งใจทำมันจริงๆ 👨🏻‍🏫💯</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">เนื้อหาครบถ้วน ใส่ใจลูกศิษย์ทุกคนต้องครูพัดกับครูซีเลยครับบ￼</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูณัฐพล ปรีชาญาณ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/7h6n2tmx/Screenshot-2569-05-05-at-12-02-30.png" alt="คุณครู พรรณิกา มะมิง" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครู พรรณิกา มะมิง</div>
+        <div class="hof-rank-badge">ลำดับที่ 3</div>
+        
+        <div class="hof-field">สพป.ปัตตานี เขต 3</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ลำดับที่ 3 2 ปีซ้อน สุดยอดครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/9MNqvmtp/Screenshot-2569-05-05-at-12-04-24.png" alt="คุณครูชัยมงคล โพธิ์ขวัญ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูชัยมงคล โพธิ์ขวัญ</div>
+        <div class="hof-rank-badge">ลำดับที่ 12</div>
+        
+        <div class="hof-field">อ.ก.ค.ศ. ชัยนาท</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">”ถ้าเราบินไม่ได้ให้เราวิ่ง ถ้าวิ่งไม่ได้ให้เดิน ถ้าเดินไม่ได้ให้คลานครับ ทำอย่างไรก็ได้ให้เราก้าวไปข้างหน้า“</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง คุณครู</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/YCggZcsY/Screenshot-2569-05-06-at-10-32-22.png" alt="คุณครู ศุวสันต์ จันทร์ภูมิ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครู ศุวสันต์ จันทร์ภูมิ</div>
+        <div class="hof-rank-badge">ลำดับที่ 15</div>
+        
+        <div class="hof-field">นครราชสีมา เขต 5</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ผมอ่านมาตั้งเเต่ ssก่อนเเล้ว ข้อสอบเยอะมาก 
+เเละข้อสอบให้ทวนบ่อยมากทำให้ไม่ลืม ยากกว่าสอบจริงอีกครับ🤣</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ผมก็ขอบคุณเพจครูพัดครูซีเช่นกันครับที่ทำให้ผมพฒนาเเบบก้าวกระโดด จากอันดับ55ปีที่เเล้ว มาที่15ปีนี้ สงสัยปีหน้าต้องได้ที่1เเล้วครับ555</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครู ศุวสันต์ จันทร์ภูมิ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/v8chYZqq/Screenshot-2569-05-06-at-10-34-41.png" alt="ธนพล เครือเดียว" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">ธนพล เครือเดียว</div>
+        <div class="hof-rank-badge">ลำดับที่ 7 
+จากผู้สมัคร 782 คน</div>
+        <div class="hof-score">71 คะแนน</div>
+        <div class="hof-field"></div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ความพยายามไม่เคยทำร้ายใคร
+ถ้าคุณพยายามอย่างมากพอครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ได้ 71 คะแนนครับ ได้เทคนิคดีดีจากครูพัดครูซี
+เยอะเลย ขอบคุณมากนะครับ 🙏🏻</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ธนพล เครือเดียว —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/PqXbBXvm/Screenshot-2569-05-06-at-10-35-18.png" alt="ภูวดล สังข์คร" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">ภูวดล สังข์คร</div>
+        <div class="hof-rank-badge">ลำดับที่ 12</div>
+        
+        <div class="hof-field">สพป สุราษฎ์ธานี เขต 1</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">**การสรุปจะสรุปเป็นมายเเมพเพื่อให้เราสามารถจัดวางเนื้อหาของเรื่องนั้นไว้ที่มุมกระดาษได้ตามความถนัด
+
+⏰เวลาอยู่ในห้องสอบเราจะสามารถนึกขึ้นได้ว่าเรื่องที่เราเจอส่วนไหนมันจะอยู่มุมกระดาษฝั่งไหนครับ**</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอขอบคุณ
+ครูพัดครูซีเหมือนกันครับที่เสียสละเวลาส่วนตัวมาชี้เเนะเเนวทางอันมีค่าให้เเกพวกเราด้วยเช่นกันครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— ภูวดล สังข์คร —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/KcJ6VjKC/Screenshot-2569-05-06-at-10-42-26.png" alt="คุณครูณัฐนันท์ บุญชาญ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูณัฐนันท์ บุญชาญ</div>
+        <div class="hof-rank-badge">คะแนนวิชาเอกลำดับ 1 ปี 68</div>
+        
+        <div class="hof-field">สพป สกลนคร เขต 1</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">ติวทุกเนื้อหาที่เป็นหัวข้อในกลุ่ม
+ซ้ำๆวนๆอยู่แบบนั้นครับ
+และทำข้อสอบวันละ3-5ชนิดกีฬาทุกวัน
+จนจำข้อสอบได้ครับคุณครู</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ผมศึกษาและวิเคราะห์ข้อมูลตามที่ครูพัดแจ้ง
+ในกลุ่ม ว่าเนื้อหาตรงไหนออกบ่อย
+ออกเยอะ ผมจำทุกข้อมูลที่ต้องเป็นการจำ
+ผมทำความเข้าใจทุกเรื่องในส่วน
+ที่ต้องทำความเข้าใจครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูณัฐนันท์ บุญชาญ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/ncNPbDnR/Screenshot-2569-05-06-at-10-45-03.png" alt="คุณครูเกศสิริ ศรีเถื่อน" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูเกศสิริ ศรีเถื่อน</div>
+        <div class="hof-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="hof-field">ลำดับที่ 1 อ.ก.ค.ศ. นครสวรรค์ เขต 3</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">“ไม่มีสิ่งใดยากเกินความพยายามค่ะ ขอเเค่เรามุ่งมั่นตั้งใจที่จะทำมันจริงๆ สิ่งสำคัญที่สุดคือ ตั้งเป้าหมายให้ชัดเจนค่ะ ”</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ครูพัดกับครูซี ติวได้สนุกมากค่ะ ตรงประเด็น ยกตัวอย่างเข้าใจง่าย มีทริคให้จำ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูเกศสิริ ศรีเถื่อน —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/x8112Zy4/Screenshot-2569-05-06-at-10-55-29.png" alt="นายศุภวัทน์ นาคเกษม" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">นายศุภวัทน์ นาคเกษม</div>
+        <div class="hof-rank-badge">ลำดับที่ 2 จากผู้สมัคร 377 ท่าน</div>
+        <div class="hof-score">73 คะแนน</div>
+        <div class="hof-field">สพม สุพรรณบุรี</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote"></p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอบคุณครูทั้ง2นะครับ ผมก็ได้ติวกับครูซีครูพัดทุกคลิปก่อนนอนทุกคลิปเลยนะครับ ขอบคุณครูทั้ง 2 มาก ๆ นะครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— นายศุภวัทน์ นาคเกษม —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+<div class="hof-section">
+  <div class="hof-section-header">
+    <span class="hof-section-line"></span>
+    <span class="hof-section-title">🏆 รอบ กทม. 69</span>
+    <span class="hof-section-line"></span>
+  </div>
+  <div class="hof-grid">
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/QN7FXL32/Screenshot-2569-05-06-at-11-05-21.png" alt="คุณครู ฟลุ๊ก ปรีชาพล สุดยอด" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครู ฟลุ๊ก ปรีชาพล สุดยอด</div>
+        <div class="hof-rank-badge">ลำดับที่ 1 จาก 5,049 ท่าน</div>
+        
+        <div class="hof-field">กทม.</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">เคยอยู่อันดับไกลมาก่อน พยายามให้สุด อ่านวันละ10ชั่วโมง อย่าท้อกับจำนวนคนสมัคร ใช้เป็นแรงไฟครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">คอร์สครูซีครูพัดเป็นส่วนหนึ่งของความสำเร็จ เนื้อหาแน่น เข้าใจง่าย มีข้อสอบให้ซ้อมเยอะ ขอบคุณมากครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครู ฟลุ๊ก ปรีชาพล สุดยอด —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="hof-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="hof-inner">
+      <div class="hof-front">
+        <div class="hof-photo-wrap">
+          <img class="hof-photo" src="https://i.postimg.cc/9M6trG0v/Screenshot-2569-05-06-at-11-09-14.png" alt="คุณครูเจษฎา พลยาง" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="hof-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="hof-stars">★ ★ ★</div>
+        <div class="hof-name">คุณครูเจษฎา พลยาง</div>
+        <div class="hof-rank-badge">ลำดับที่ 2 จาก 5,049 ท่าน</div>
+        
+        <div class="hof-field">กทม.</div>
+        <div class="hof-card-divider"></div>
+        <p class="hof-quote">อย่าหยุดพยายาม เมื่อสำเร็จมันคุ้มค่า ฝึกข้อสอบเยอะๆ บ่อยๆ ดูเนื้อหาที่ยังไม่แม่นแล้วกลับมาฝึกซ้ำครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 🤍</div>
+      </div>
+      <div class="hof-back">
+        <div class="hof-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="hof-back-divider"></div>
+        <p class="hof-back-msg">ขอบคุณครูพัดครูซีที่ติวละเอียดและเข้าใจมากครับ</p>
+        <div class="hof-back-divider"></div>
+        <div class="hof-back-from">— คุณครูเจษฎา พลยาง —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+<div class="hof-section">
+  <div class="hof-section-header">
+    <span class="hof-section-line"></span>
+    <span class="hof-section-title">🏆 รอบกรณีพิเศษ 68</span>
+    <span class="hof-section-line"></span>
+  </div>
+  <div class="hof-grid">
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/DyKHNG5V/496009055-122213834234266863-5453082241265865937-n.jpg" alt="คุณครูสิกธิชัย หยาดทองคำ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูสิกธิชัย หยาดทองคำ</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพป.แม่ฮ่องสอน เขต 1</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">จงสะสมประสบการณ์ด้วยการอ่านหนังสือ แม้คนอื่นจะมองอย่างไรให้เชื่อมั่นในตนเอง สิ่งที่เราทำมันจะส่งผลต่อตัวเราในอนาคต</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ขอบคุณเพจพลศึกษาความรู้ดีๆแบบนี้ครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูสิกธิชัย หยาดทองคำ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/L6MwWPvF/497500618-122213929928266863-6237987580433667972-n.jpg" alt="คุณครูธีรวัฒน์ ส้มสิ้ว" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูธีรวัฒน์ ส้มสิ้ว</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพป.นครราชสีมา เขต 6</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">ไม่มีอะไรเกินความพยายาม อย่าให้กิเลสมาบังคับตัวเรา ตั้งเป้าหมายกับชีวิต</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ขอบคุณครูพัด ติวสอบครูพละ อย่าลืมติวกับเพจครูพัดครูซีด้วยครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูธีรวัฒน์ ส้มสิ้ว —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/zX16Qhp1/497508050-122213929724266863-8251984393101372868-n.jpg" alt="คุณครูณัฐนรี จันตังอัด" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูณัฐนรี จันตังอัด</div>
+        <div class="sq-rank-badge">ลำดับที่ 2</div>
+        
+        <div class="sq-field">สพป.ขอนแก่น เขต 4</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">ขอให้มั่นใจในตัวเอง ทุกๆ ความพยายามไม่สูญเปล่าแน่นอนค่ะ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ขอขอบคุณการติวให้ความรู้ในรายวิชาเอกนะคะ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูณัฐนรี จันตังอัด —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/CLHXpK60/497508528-122214052670266863-8928392938317419279-n.jpg" alt="คุณครูอุทัย อิสยาห์กุล" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูอุทัย อิสยาห์กุล</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพม.เชียงราย</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">รอบก่อนได้ 77 คะแนนแต่ลำดับไกล รอบนี้เน้นวิชาเอก ฟังคลิปครูพัดครูซีทุก EP เข้าใจง่าย มีเทคนิคตรงจุดมาก</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ขอบคุณที่ทำเพจนี้ขึ้นมาครับ คุ้มค่ากับการสอบติดจริงๆครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูอุทัย อิสยาห์กุล —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/7YydRzX8/497522851-122213929754266863-7246066022817601791-n.jpg" alt="คุณครูสราวุฒิ ศรีปลอด" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูสราวุฒิ ศรีปลอด</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพป.สุราษฎ์ธานี เขต 1</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">ความพยายามไม่เคยฆ่าใคร</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ขอบคุณครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูสราวุฒิ ศรีปลอด —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/wTcZYBbq/497560617-122214054584266863-5252171566359633894-n.jpg" alt="คุณครูณัฐนัย โค้ตะหา" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูณัฐนัย โค้ตะหา</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพป.ลพบุรี เขต 1</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">สู้กันต่อ เราถูกทาง ชนะใจตัวเองให้ได้ อย่าน้อยวันละ 2 ชม. ก็ยังดีครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">สอบมา 6-7 สนาม วิชาเอกได้น้อย จนมาเจอเพจครูพัด ขอแนะนำเพจนี้ครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูณัฐนัย โค้ตะหา —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/TYqFvPHR/497572734-122214054470266863-5856538006456077839-n.jpg" alt="คุณครูขนิษฐา เพชรคาย" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูขนิษฐา เพชรคาย</div>
+        <div class="sq-rank-badge">ลำดับที่ 2</div>
+        
+        <div class="sq-field">สพป.มุกดาหาร</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">สู้ๆอย่าถอยจากการอ่านหนังสือ สักวันต้องเป็นวันของเราค่ะ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">เพจครูพัด ติวสอบพละ ครูซีดีๆจริงๆค่ะ ขอบคุณมากค่ะ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูขนิษฐา เพชรคาย —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/DydH3zYL/497626539-122213831984266863-3576134212916039209-n.jpg" alt="คุณครูสรียา อาทิเกิด" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูสรียา อาทิเกิด</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพม.ยะลา</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">ความพยายามไม่เคยทำร้ายใคร ต้องสู้กับความขี้เกียจให้ได้ ไม่ต้องแข่งกับคนอื่น ชนะใจตัวเองก็พอครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ข้อสอบตรงมากครับ ติวครั้งแรกก็เข้าใจและละเอียดครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูสรียา อาทิเกิด —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/4NbqR3Fb/497674578-122214054578266863-745053250147632540-n.jpg" alt="คุณครูทิราคร เพชรชู" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูทิราคร เพชรชู</div>
+        <div class="sq-rank-badge">ลำดับที่ 4</div>
+        
+        <div class="sq-field">สพม.นครศรีธรรมราช</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">ความพยายามไม่เคยทำร้ายใครครับ ขอให้ทุกคนตั้งใจและสานฝันให้สำเร็จครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ขอขอบคุณไลฟ์สด ตามเนื้อหาในเฟสบุ๊ค ชัดเจน แม่นยำ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูทิราคร เพชรชู —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/vZYjYdpV/497724025-122213831936266863-8848064825905890529-n.jpg" alt="คุณครูวศิน กลขุนทด" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูวศิน กลขุนทด</div>
+        <div class="sq-rank-badge">ลำดับที่ 2</div>
+        
+        <div class="sq-field">สพป.นครราชสีมา เขต 5</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">นึกถึงอนาคตข้างหน้า ตั้งใจอ่านแบบ 300% ครั้งก่อนไม่ตั้งใจแล้วโทษข้อสอบว่ายาก</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ข้อมูลครบ เข้าใจง่าย ได้ตอนไลฟ์สดเยอะ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูวศิน กลขุนทด —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/VkfTfc3j/497754198-122213832002266863-5130556780509418247-n.jpg" alt="คุณครูศิริพจน์ สุขเจริญ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูศิริพจน์ สุขเจริญ</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพป.พิษณุโลก เขต 2</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">กยิรา เจ กยิราเถน ทำอะไรทำจริงครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">หนังสือที่ตรงที่สุดที่เคยอ่านมาคือของอาจารย์ครับ ประทับใจมากเลยครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูศิริพจน์ สุขเจริญ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/4xfMfTr5/497781747-122214054524266863-4964666897019478735-n.jpg" alt="คุณครูจิราวัฒน์ ร่อดรักษาทรัพย์" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูจิราวัฒน์ ร่อดรักษาทรัพย์</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพม.นครปฐม</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">อย่าหยุดความพยายาม จนกว่าจะสำเร็จ ท้อหลายครั้ง ผิดพลาดหลายครั้ง แต่สุดท้ายต้องทำให้ได้ครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ขอบคุณครับ สำเร็จแล้วครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูจิราวัฒน์ ร่อดรักษาทรัพย์ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/kgJZJdkj/497786954-122213929892266863-6314921696121537904-n.jpg" alt="คุณครูสมภพ พุ่มเกิด" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูสมภพ พุ่มเกิด</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพป.นครสวรรค์ เขต 1</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">อดเปรี้ยว ไว้กินหวานครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ขอบคุณมากครับ ได้ความรู้เยอะมากครับ ออกเกือบทั้งหมดเลยครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูสมภพ พุ่มเกิด —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/NjsVswWP/497962384-122213929808266863-6699971980687194095-n.jpg" alt="คุณครูเกิดศักดิ์ นาทันรี" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูเกิดศักดิ์ นาทันรี</div>
+        <div class="sq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="sq-field">สพป.อุดร เขต 2</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">ความพยายามไม่เคยทำร้ายใครครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">เข้ากลุ่มติวเนื้อหาครบถ้วนมากๆครับ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูเกิดศักดิ์ นาทันรี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="sq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="sq-inner">
+      <div class="sq-front">
+        <div class="sq-photo-wrap">
+          <img class="sq-photo" src="https://i.postimg.cc/K8GVGydW/498278301-122214054464266863-7705139073139928966-n.jpg" alt="คุณครูใยไหม คังฆะมณี" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="sq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="sq-stars">✦ ✦ ✦</div>
+        <div class="sq-name">คุณครูใยไหม คังฆะมณี</div>
+        <div class="sq-rank-badge">ลำดับที่ 2</div>
+        
+        <div class="sq-field">สพป.นครศรีธรรมราช เขต 2</div>
+        <div class="sq-card-divider"></div>
+        <p class="sq-quote">ความพยายามไม่เคยหักหลังเรา พยายามจนความสำเร็จค่ะ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💙</div>
+      </div>
+      <div class="sq-back">
+        <div class="sq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="sq-back-divider"></div>
+        <p class="sq-back-msg">ขอบคุณครูพัดครูซีมากค่ะ ติววิชาเอกตรงจุด วิเคราะห์เชิงลึก เข้าใจง่าย ให้กำลังใจตลอดค่ะ</p>
+        <div class="sq-back-divider"></div>
+        <div class="sq-back-from">— คุณครูใยไหม คังฆะมณี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+<div class="hof-section">
+  <div class="hof-section-header">
+    <span class="hof-section-line"></span>
+    <span class="hof-section-title">🏆 รอบกรณีพิเศษ 69</span>
+    <span class="hof-section-line"></span>
+  </div>
+  <div class="hof-grid">
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/k3vtdk.png" alt="คุณครูนิสากร วงศ์คำ" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูนิสากร วงศ์คำ</div>
+        <div class="tq-rank-badge">ลำดับที่ 4</div>
+        
+        <div class="tq-field">สพป.อุบลราชธานี เขต 4</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">อยากจะแนะนำเพื่อนๆทุกคนนะคะ ว่าอย่าพึ่งย่อท้อต่อความฝันของตัวเอง และเมื่อถึงเวลาของเรา ความฝันนั้นจะปรากฏเองค่ะ อย่าหยุดพยายามนะคะ🤍</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">ปัญหาคือ ไม่ได้จบตรงสายค่ะ เรียนจบคณะวิทยาศาสตร์การกีฬา สาขาวิทยาศาสตร์การออกกำลังกายและการกีฬามาค่ะ แล้วไม่เข้าใจว่าการสอนต้องทำอย่างไร จนกระทั่งได้เข้าติวและเรียนรู้เนื้อหาเพิ่มเติมจากอาจารย์ทำให้เข้าใจมากขึ้นค่ะ อีกอย่างไม่ค่อยแม่นเรื่องอนาโตมี่ค่ะ ทั้งๆที่จบวิทย์-กีฬามา พอได้เข้ามาติวกับครูพัดแล้ว ทำให้รู้ว่า ความพยายามของเรามันมีค่ามากๆค่ะ</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— คุณครูนิสากร วงศ์คำ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/dwn5er.png" alt="คุณครูกิตติภณ จิตรดำรงค์" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูกิตติภณ จิตรดำรงค์</div>
+        <div class="tq-rank-badge">ครูผู้ช่วย 69</div>
+        
+        <div class="tq-field">สพป.ประจวบคีรีขันธ์ เขต 2</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">ไม่มีคำว่าสายเกินไปสำหรับการเริ่มต้น และไม่มีคำว่าทำไม่ได้สำหรับคนที่ตั้งใจ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">การติวช่วยให้เข้าใจง่ายขึ้น มีเทคนิคดีๆ และคุณครูอธิบายได้เข้าใจมาก เนื้อหาครบตรงจุด</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— คุณครูกิตติภณ จิตรดำรงค์ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/w1uqu7.png" alt="คุณครูธนานนท์ หาญศรี" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูธนานนท์ หาญศรี</div>
+        <div class="tq-rank-badge">ลำดับที่ 3</div>
+        
+        <div class="tq-field">สพม.เชียงใหม่</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">ปัญหาก่อนมาสอบ ผมไม่เคยอ่านวิชาเอกของตัวเองเลยเพราะคิดว่ามันง่าย สอบมาหลายครั้ง ปี 66 สพฐ รอบทั่วไป ไม่ผ่าน ปี 67 สพฐ รอบทั่วไป ผ่านแต่อันดับท้าย ปี 67 สอบอาชีวะ ผ่าน แต่อันดับท้ายเช่นกัน ปี 68 สพฐ รอบทั่วไป ไม่ผ่าน ปี 69 กทม ผ่าน แต่อันดับ 800 จนมาสอบกรณีพิเศษปีแรก เปิดใจลองติววิชาเอกของตัวเองเป็นครั้งแรกและซื้อหนังสือครูพละก็ทำได้ จึงทำให้ผมทำได้</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">และประกอบกับการติวครูพัดที่เน้นทำข้อสอบ วิเคราะห์และเนื้อหาครอบคลุม จึงทำให้ผมได้สรุปความรู้ที่อ่านมา ทำให้มั่นใจว่าสอบครั้งนี้วิชาเอกผมทำได้เยอะแน่ๆ ขอให้ครูซีพัดได้ติวรุ่นน้องหรือรุ่นพี่รุ่นต่อๆไป ให้พบเจอกับความสำเร็จของตัวเอง อย่ายอมแพ้ เพราะความพยายามไม่เคยทรยศใคร</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— คุณครูธนานนท์ หาญศรี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/tqq1a5.png" alt="คุณครูวีรภัทร เผือกใต้" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูวีรภัทร เผือกใต้</div>
+        <div class="tq-rank-badge">ครูผู้ช่วย 69</div>
+        
+        <div class="tq-field">สพป.สุโขทัย เขต 1</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">ขอให้พี่ๆน้องๆตั้งใจอ่านหนังสือและมีวินัย อดทนในการทำข้อสอบเยอะๆ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">ขอให้น้องๆเข้ามาติวกับคุณครูพัด ตามตารางของเอกและวิชาอื่นๆครับ ได้ผลแน่นอนครับครู</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— คุณครูวีรภัทร เผือกใต้ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/uibq6l.png" alt="คุณครูเนติพงษ์ ช่องสม" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูเนติพงษ์ ช่องสม</div>
+        <div class="tq-rank-badge">ครูผู้ช่วย 69</div>
+        
+        <div class="tq-field">สพป.อุดรธานี เขต 2</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">ถ้าเราตั้งใจทำมัน ทุกอย่างมันจะประสบความสำเร็จอย่างแน่นอนครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง คุณครู</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/5v8r2z.png" alt="คุณครูชัยวัฒน์ ขุณณรงค์" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูชัยวัฒน์ ขุณณรงค์</div>
+        <div class="tq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="tq-field">อ.ก.ค.ศ. ชัยนาท</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">เป็นกำลังใจให้รุ่นน้อง รุ่นพี่ และเพื่อนๆเอกพละที่กำลังจะสอบครูผู้ช่วย และคนที่ผิดหวังจากกรณีพิเศษ หรือบัญชีปี 67 ที่ใกล้จะหมด ขอให้มีความเชื่อมั่นว่าเราทำได้ และไม่ล้มเลิกความพยายาม จะเร็วจะช้า สักวันต้องเป็นวันของเรา เป็นกำลังใจให้ครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">เอกพละต้องติวกับครูพัดและครูซีครับ มียากง่ายสลับกันไป ช่วยผมได้เยอะมากเลยครับ เวลาเจอข้อสอบจริง</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— คุณครูชัยวัฒน์ ขุณณรงค์ —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/x4pfvg.png" alt="คุณครูเอเชีย กองวงศ์" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูเอเชีย กองวงศ์</div>
+        <div class="tq-rank-badge">ลำดับที่ 2</div>
+        
+        <div class="tq-field">สพป.อุบลราชธานี เขต 1</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">ไม่มีอะไรที่เป็นไปไม่ได้ ถ้าเราตั้งใจทำครับ เชื่อมั่นในตนเองเสมอครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง คุณครู</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">ขอแสดงความยินดีด้วยครับ</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— ครูพัด & ครูซี —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/mjz72n.png" alt="คุณครูมงคล ขันทะสีลา" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูมงคล ขันทะสีลา</div>
+        <div class="tq-rank-badge">ครูผู้ช่วย 69</div>
+        
+        <div class="tq-field">สพป.พิษณุโลก เขต 2</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">ฝากถึงน้องๆ ให้พยายาม ทุ่มเทกับการอ่านหนังสือเยอะๆ ครับ แล้วความพยายามนั้นจะส่งผลดีมาให้เรา ขออวยพรให้คุณครูก้าวหน้าในเส้นทางวิชาชีพครูนะครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">ครูสอนสนุก เอนจอยทุกคลิป ติวไปด้วยจดบันทึกไปด้วย เพื่อช่วยให้จำได้ดีขึ้น ถ้าจบคลิปแล้วยังไม่เข้าใจ ดูวนไปเรื่อยๆ เรียนเพลินๆ</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— คุณครูมงคล ขันทะสีลา —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/302xju.png" alt="คุณครูธีระพันธ์ ป้องคำลา" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูธีระพันธ์ ป้องคำลา</div>
+        <div class="tq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="tq-field">อ.ก.ค.ศ. เลย เขต 2</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">ความสำเร็จจะเกิดจากการลงมือทำ ไม่ใช่ลงมือพูด</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">ขอบคุณมากๆเช่นกันครับ ที่ช่วยผลักดันผมจนถึงความสำเร็จ การติวในครั้งนี้ช่วยวิเคราะห์ประเด็นที่ออกข้อสอบตรงประเด็น ทำให้การอ่านหนังสือมีประสิทธิภาพมากขึ้นครับ</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— คุณครูธีระพันธ์ ป้องคำลา —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  <div class="tq-wrap" onclick="this.classList.toggle('flipped')">
+    <div class="tq-inner">
+      <div class="tq-front">
+        <div class="tq-photo-wrap">
+          <img class="tq-photo" src="https://files.catbox.moe/5laqlw.png" alt="คุณครูจักริน แก้วตาบรรเจิด" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="tq-photo-placeholder" style="display:none">🏅</div>
+        </div>
+        <div class="tq-stars">✦ ✦ ✦</div>
+        <div class="tq-name">คุณครูจักริน แก้วตาบรรเจิด</div>
+        <div class="tq-rank-badge">ลำดับที่ 1</div>
+        
+        <div class="tq-field">อ.ก.ค.ศ. สกลนคร เขต 3</div>
+        <div class="tq-card-divider"></div>
+        <p class="tq-quote">คู่แข่งที่น่ากลัวที่สุดคือตัวเราเอง การที่เราจะชนะคนอื่นได้ เราต้องชนะตัวเราเองให้ได้ก่อนครับ</p>
+        <div class="hof-hint">แตะเพื่อดูข้อความ 💎</div>
+      </div>
+      <div class="tq-back">
+        <div class="tq-back-to">ถึง ครูพัด & ครูซี</div>
+        <div class="tq-back-divider"></div>
+        <p class="tq-back-msg">เป็นสำนักติวที่ข้อมูลตรงและทันต่อยุคสมัยที่สุดครับ และสามารถนำไปใช้สอนก็ได้ครับ มีการดูแลเอาใจใส่สมาชิกอย่างดีมากๆเลยครับ</p>
+        <div class="tq-back-divider"></div>
+        <div class="tq-back-from">— คุณครูจักริน แก้วตาบรรเจิด —</div>
+        <div class="hof-hint light">แตะเพื่อกลับ</div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div class="x-wrap"><h2 class="x-title">🏆 แกลเลอรีสะสมความสำเร็จ</h2><p class="x-sub">แตะรูปเพื่อขยาย</p><div class="x-gal"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/phichaksana_full.jpg" alt="คุณครูพิจักษณา อุ่นใจเพื่อน สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/thirawat_full.jpg" alt="คุณครูธีรวัฒน์ ถมทอง สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/chakri_full.jpg" alt="คุณครูจักรี สายแก้ว สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/phiraphon_full.jpg" alt="คุณครูพีรพล ภู่บัว สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/natthawut_full.jpg" alt="คุณครูนัฐวุฒิ แก้วกัญญา สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/thiradet_full.jpg" alt="คุณครูธีระเดช อิ่มใจ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/rakphong_full.jpg" alt="คุณครูรักษ์พง เวียงยศ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/parinya_full.jpg" alt="คุณครูปริญญา มุขต๊าด สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/trairong_full.jpg" alt="คุณครูไตรรงค์ ผิวดำ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/narong_full.jpg" alt="คุณครูณรงค์ แจ่มนิยม สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/natthamon_full.jpg" alt="คุณครูณัฐมมล อินทร์วงศ์เงิน สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/witthawat_full.jpg" alt="คุณครูวิทวัฒน์ หนูสุวรรณ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/sirirat_full.jpg" alt="คุณครูศิริรัตน์ บุญส่ง สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/chainan_full.jpg" alt="คุณครูชัยนันท์ โยมบุตร สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://1403pakhawat-creator.github.io/krupat-hof/img/kritsanawat_full.jpg" alt="คุณครูกฤษณวัฒน์ สุกร สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/PJKM7sVZ/Screenshot-2569-05-05-at-11-17-01.png" alt="คุณครูวีรภัทร์ นิสังรัมย์ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/XJjLkYQB/Screenshot-2569-05-05-at-11-32-08.png" alt="คุณครูพิภัทร์ชัย แก้วอ่ำ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/RCjPj40T/Screenshot-2569-05-05-at-11-33-49.png" alt="คุณครูณัฐพล ปรีชาญาณ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/7h6n2tmx/Screenshot-2569-05-05-at-12-02-30.png" alt="คุณครู พรรณิกา มะมิง สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/9MNqvmtp/Screenshot-2569-05-05-at-12-04-24.png" alt="คุณครูชัยมงคล โพธิ์ขวัญ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/YCggZcsY/Screenshot-2569-05-06-at-10-32-22.png" alt="คุณครู ศุวสันต์ จันทร์ภูมิ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/v8chYZqq/Screenshot-2569-05-06-at-10-34-41.png" alt="ธนพล เครือเดียว สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/PqXbBXvm/Screenshot-2569-05-06-at-10-35-18.png" alt="ภูวดล สังข์คร สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/ncNPbDnR/Screenshot-2569-05-06-at-10-45-03.png" alt="คุณครูเกศสิริ ศรีเถื่อน สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/x8112Zy4/Screenshot-2569-05-06-at-10-55-29.png" alt="นายศุภวัทน์ นาคเกษม สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/QN7FXL32/Screenshot-2569-05-06-at-11-05-21.png" alt="คุณครู ฟลุ๊ก ปรีชาพล สุดยอด สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/9M6trG0v/Screenshot-2569-05-06-at-11-09-14.png" alt="คุณครูเจษฎา พลยาง สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/DyKHNG5V/496009055-122213834234266863-5453082241265865937-n.jpg" alt="คุณครูสิกธิชัย หยาดทองคำ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/L6MwWPvF/497500618-122213929928266863-6237987580433667972-n.jpg" alt="คุณครูธีรวัฒน์ ส้มสิ้ว สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/zX16Qhp1/497508050-122213929724266863-8251984393101372868-n.jpg" alt="คุณครูณัฐนรี จันตังอัด สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/CLHXpK60/497508528-122214052670266863-8928392938317419279-n.jpg" alt="คุณครูอุทัย อิสยาห์กุล สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/7YydRzX8/497522851-122213929754266863-7246066022817601791-n.jpg" alt="คุณครูสราวุฒิ ศรีปลอด สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/wTcZYBbq/497560617-122214054584266863-5252171566359633894-n.jpg" alt="คุณครูณัฐนัย โค้ตะหา สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/TYqFvPHR/497572734-122214054470266863-5856538006456077839-n.jpg" alt="คุณครูขนิษฐา เพชรคาย สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/DydH3zYL/497626539-122213831984266863-3576134212916039209-n.jpg" alt="คุณครูสรียา อาทิเกิด สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/4NbqR3Fb/497674578-122214054578266863-745053250147632540-n.jpg" alt="คุณครูทิราคร เพชรชู สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/vZYjYdpV/497724025-122213831936266863-8848064825905890529-n.jpg" alt="คุณครูวศิน กลขุนทด สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/VkfTfc3j/497754198-122213832002266863-5130556780509418247-n.jpg" alt="คุณครูศิริพจน์ สุขเจริญ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/4xfMfTr5/497781747-122214054524266863-4964666897019478735-n.jpg" alt="คุณครูจิราวัฒน์ ร่อดรักษาทรัพย์ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/kgJZJdkj/497786954-122213929892266863-6314921696121537904-n.jpg" alt="คุณครูสมภพ พุ่มเกิด สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/NjsVswWP/497962384-122213929808266863-6699971980687194095-n.jpg" alt="คุณครูเกิดศักดิ์ นาทันรี สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://i.postimg.cc/K8GVGydW/498278301-122214054464266863-7705139073139928966-n.jpg" alt="คุณครูใยไหม คังฆะมณี สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/k3vtdk.png" alt="คุณครูนิสากร วงศ์คำ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/dwn5er.png" alt="คุณครูกิตติภณ จิตรดำรงค์ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/w1uqu7.png" alt="คุณครูธนานนท์ หาญศรี สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/tqq1a5.png" alt="คุณครูวีรภัทร เผือกใต้ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/uibq6l.png" alt="คุณครูเนติพงษ์ ช่องสม สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/5v8r2z.png" alt="คุณครูชัยวัฒน์ ขุณณรงค์ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/x4pfvg.png" alt="คุณครูเอเชีย กองวงศ์ สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/mjz72n.png" alt="คุณครูมงคล ขันทะสีลา สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/302xju.png" alt="คุณครูธีระพันธ์ ป้องคำลา สอบติดครูพละ" onerror="this.remove()"><img loading="lazy" src="https://files.catbox.moe/5laqlw.png" alt="คุณครูจักริน แก้วตาบรรเจิด สอบติดครูพละ" onerror="this.remove()"></div></div><div id="x-box" onclick="this.style.display='none'"><img alt=""></div>
+<script>document.addEventListener('click',function(e){var t=e.target.closest('.x-post img,.x-gal img');if(!t)return;var b=document.getElementById('x-box');b.firstChild.src=t.src;b.style.display='flex';b.scrollTop=0;});</script>
+<div class="hof-cta">
+  <a href="https://www.sobkrupala.com" target="_blank" class="hof-cta-link">
+  <div class="hof-cta-inner">
+    <p class="hof-cta-label">⚡ ลำดับถัดไปคือคุณ ⚡</p>
+    <p class="hof-cta-text">HALL OF FAME <span class="highlight">ยังมีที่ว่าง</span></p>
+    <p class="hof-cta-text">สำหรับ<span class="highlight">ชื่อคุณ</span></p>
+    <p class="hof-cta-sub">— คำถามคือ คุณพร้อมหรือยัง? —</p>
+    <div class="hof-cta-line">
+      <span></span><span class="hof-cta-icon">🏆</span><span></span>
+    </div>
+    <div class="hof-cta-slots">
+      <div class="hof-cta-slot">?</div>
+      <div class="hof-cta-slot you">YOU</div>
+      <div class="hof-cta-slot">?</div>
+    </div>
+  </div>
+  </a>
+</div>
+
+<div class="hof-footer">KRUPAT ACADEMY · HALL OF FAME</div>
+</body>
+</html>
